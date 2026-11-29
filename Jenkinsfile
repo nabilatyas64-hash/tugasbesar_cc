@@ -58,7 +58,7 @@ pipeline {
                     def health = ''
                     for (int i = 0; i < 30; i++) {
                         health = bat(returnStdout: true,
-                                     script: '@curl.exe -s -o NUL -w "%%{http_code}" http://localhost:8000/health || echo 000').trim()
+                                     script: '@curl.exe -s -o NUL -w "%%{http_code}" http://localhost:8000/health & exit /b 0').trim()
                         if (health == '200') {
                             break
                         }
@@ -71,7 +71,7 @@ pipeline {
 
                     // /demo01 (data seed) harus redirect 302
                     def demo = bat(returnStdout: true,
-                                   script: '@curl.exe -s -o NUL -w "%%{http_code}" http://localhost:8000/demo01 || echo 000').trim()
+                                   script: '@curl.exe -s -o NUL -w "%%{http_code}" http://localhost:8000/demo01 & exit /b 0').trim()
                     echo "GET /demo01 -> ${demo}"
                     if (demo != '302') {
                         error("Smoke test gagal: /demo01 mengembalikan ${demo}, seharusnya 302")
