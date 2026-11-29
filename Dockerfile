@@ -1,6 +1,17 @@
-FROM node:20-alpine
-
+# ---------- Stage 1: test ----------
+# Dipakai Jenkins di stage Test: docker build --target test .
+FROM node:22-alpine AS test
 WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm test
+
+# ---------- Stage 2: runtime (image yang di-push ke Docker Hub) ----------
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=8000
 
 COPY package*.json ./
 RUN npm ci --omit=dev
@@ -11,9 +22,8 @@ COPY knexfile.js ./
 COPY migrations ./migrations
 COPY seeds ./seeds
 
-ENV NODE_ENV=production
-ENV PORT=8000
-
 EXPOSE 8000
 
-CMD ["node", "src/server.js"]
+# Migrasi + seed dulu (seed aman diulang), baru jalankan server.
+# Tanpa ini tabel belum ada -> POST /api/guest gagal -> "Gagal menyiapkan sesi".
+CMD ["sh", "-c", "npx knex migrate:latest && npx knex seed:run && node src/server.js"]
