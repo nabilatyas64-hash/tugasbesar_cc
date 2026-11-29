@@ -1,0 +1,62 @@
+services:
+  app:
+    # Ketentuan modul B3: ambil image dari Docker Hub hasil pipeline, bukan build lokal
+    image: nightrunnerr/pendekin:latest
+    container_name: pendekin_app
+    env_file: .env            # rahasia di .env (tidak di-commit)
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+    ports:
+      - "8000:8000"           # dipakai Smoke Test: localhost:8000
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - frontend              # supaya port 8000 bisa diakses dari luar
+      - backend               # supaya bisa bicara ke db & redis
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    container_name: pendekin_db
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u $$MYSQL_USER -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - backend               # tantangan K01: Redis hanya di network internal
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: pendekin_redis
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend               # tantangan K01: Redis hanya di network internal
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  db_data:
+  redis_data:
