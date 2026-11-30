@@ -49,3 +49,5 @@ Contoh: `curl -i http://localhost:8000/demo01` -> 302.
 
 ## Alur kerja Git
 Branch `nama/<perbaikan/pekerjaan>` -> Pull Request -> merge ke `main` (tidak ada push langsung).
+
+Tes Demo Sukses
