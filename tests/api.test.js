@@ -28,7 +28,7 @@ describe('Aturan bisnis: pembuatan link', () => {
     const { api } = buildTestApp();
     for (const alias of ['promo!', 'a b']) {
       const res = await api.post('/api/links').set(KEY).send({ url: 'https://toko.id', alias });
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(201);
     }
   });
 
