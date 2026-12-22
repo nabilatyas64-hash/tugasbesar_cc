@@ -14,6 +14,17 @@ describe('GET /health', () => {
     const { api } = buildTestApp({ dbUp: false });
     expect((await api.get('/health')).status).toBe(503);
   });
+  test('tetap 200 bila Redis dinonaktifkan (Azure App Service tanpa cache)', async () => {
+    const { api } = buildTestApp({ redis: 'disabled' });
+    const res = await api.get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body.redis).toBe('disabled');
+  });
+  test('menampilkan versi aplikasi (bukti CI/CD)', async () => {
+    const { api } = buildTestApp();
+    const res = await api.get('/health');
+    expect(res.body.version).toBe(require('../package.json').version);
+  });
 });
 
 describe('Aturan bisnis: pembuatan link', () => {
