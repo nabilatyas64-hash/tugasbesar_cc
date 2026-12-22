@@ -5,6 +5,7 @@ class RedisCache {
   }
 
   async get(code) {
+    if (!this.client) return null; // cache dinonaktifkan
     try {
       const raw = await this.client.get(`link:${code}`);
       return raw ? JSON.parse(raw) : null;
@@ -14,7 +15,7 @@ class RedisCache {
   }
 
   async set(code, value, ttlSeconds) {
-    if (ttlSeconds <= 0) return;
+    if (!this.client || ttlSeconds <= 0) return;
     try {
       await this.client.set(`link:${code}`, JSON.stringify(value), 'EX', ttlSeconds);
     } catch {
@@ -23,6 +24,7 @@ class RedisCache {
   }
 
   async del(code) {
+    if (!this.client) return;
     try {
       await this.client.del(`link:${code}`);
     } catch {

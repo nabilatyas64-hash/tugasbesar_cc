@@ -13,9 +13,11 @@ const service = new LinkService({
 });
 
 async function healthCheck() {
-  const result = { database: 'down', redis: 'down' };
+  const result = { database: 'down', redis: redis ? 'down' : 'disabled' };
   try { await db.raw('select 1'); result.database = 'up'; } catch { /* down */ }
-  try { await redis.ping(); result.redis = 'up'; } catch { /* down */ }
+  if (redis) {
+    try { await redis.ping(); result.redis = 'up'; } catch { /* down */ }
+  }
   return result;
 }
 
@@ -24,6 +26,6 @@ const server = createApp({ service, healthCheck }).listen(port, () => {
   console.log(`Pendekin berjalan di port ${port}`);
 });
 
-const shutdown = () => server.close(async () => { await db.destroy(); redis.disconnect(); process.exit(0); });
+const shutdown = () => server.close(async () => { await db.destroy(); redis?.disconnect(); process.exit(0); });
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);

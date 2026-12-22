@@ -4,10 +4,11 @@
   "description": "Pendekin - URL shortener + statistik klik",
   "main": "src/server.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "start": "node src/server.js",
+    "start:azure": "knex migrate:latest && knex seed:run && node src/server.js",
     "dev": "node src/dev-server.js",
     "test": "jest --runInBand",
     "migrate": "knex migrate:latest",

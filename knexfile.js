@@ -10,6 +10,8 @@ module.exports = {
     database: process.env.DB_NAME,
     timezone: 'Z',
     dateStrings: ['DATE'],
+    // Azure Database for MySQL wajib TLS. Di VM/compose (MySQL container) biarkan DB_SSL kosong.
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
   },
   migrations: { directory: './migrations' },
   seeds: { directory: './seeds' },
