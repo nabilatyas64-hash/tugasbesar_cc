@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "start:azure": "knex migrate:latest && knex seed:run && node src/server.js",
+    "start:azure": "node node_modules/knex/bin/cli.js migrate:latest && node node_modules/knex/bin/cli.js seed:run && node src/server.js",
     "dev": "node src/dev-server.js",
     "test": "jest --runInBand",
     "migrate": "knex migrate:latest",
