@@ -1,6 +1,6 @@
 {
   "name": "pendekin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pendekin - URL shortener + statistik klik",
   "main": "src/server.js",
   "engines": {
